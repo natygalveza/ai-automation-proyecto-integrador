@@ -1,7 +1,7 @@
-# Checkpoint 1 · Agente autónomo básico en n8n
+# Checkpoint 1 - Agente autónomo básico en n8n
 
 **Alumna:** Natalia Galvez
-**Curso:** AI Automation · Nivel avanzado
+**Curso:** AI Automation - Nivel avanzado
 **Entregable:** `checkpoint1_natalia_galvez.json`
 
 ## El proyecto
@@ -38,7 +38,7 @@ Es un buen caso para un agente y no para un flujo lineal: el mensaje llega en le
 | Trigger | obligatorio | **Chat Trigger** conectado directo al agente, sin IF ni Switch antes |
 | AI Agent + Chat Model | obligatorio | AI Agent en modo **Tools Agent** con Groq Chat Model, un modelo que soporta tools |
 | Guardrail de iteraciones | 35 % | Options → **Max Iterations = 6** (`"maxIterations": 6` en el JSON) |
-| System Prompt | obligatorio | Cuatro bloques: **Rol y ámbito** (incluye lo que NO puede hacer) · **Objetivo operativo** (las 4 decisiones) · **Reglas de uso de herramientas** (buscar antes de responder, citar el artículo CON-0X, no inventar datos) · **Protocolo de escalamiento** (con frase literal de cierre). Sin lenguaje inclusivo |
+| System Prompt | obligatorio | Cuatro bloques: **Rol y ámbito** (incluye lo que NO puede hacer) - **Objetivo operativo** (las 4 decisiones) - **Reglas de uso de herramientas** (buscar antes de responder, citar el artículo CON-0X, no inventar datos) - **Protocolo de escalamiento** (con frase literal de cierre). Sin lenguaje inclusivo |
 | Tools colgadas del agente | 30 % | Tres tools conectadas por **`ai_tool`**, cada una con una description extensa: qué es, cuándo usarla, qué valores acepta y cuándo no. Los campos se completan con `$fromAI()`; el filtro de la base usa una lista cerrada de temas y el valor por defecto `sin_tema` |
 | Observabilidad | 35 % | **log_observabilidad** (Gmail) conectado por **`main`** después del agente. Envía un mail [LOG] en cada ejecución con el mensaje del usuario, la respuesta, las tools usadas, la cantidad de vueltas y el Execution Log (pasos intermedios del ciclo ReAct) |
 
