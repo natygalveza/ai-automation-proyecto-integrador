@@ -3,26 +3,20 @@
   "nodes": [
     {
       "parameters": {
-        "public": false,
-        "options": {
-          "title": "Diagnóstico de procesos para Pymes",
-          "subtitle": "Contame qué proceso de tu empresa querés mejorar",
-          "inputPlaceholder": "Escribí tu consulta..."
-        }
+        "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
-        0
+        48,
+        336
       ],
-      "id": "32a7e30c-757b-4ad9-94f8-428653d9e7fa",
+      "id": "b2fba77b-4ec7-4ad0-8404-22d5d52691ab",
       "name": "Chat de consultas",
-      "webhookId": "1b76b4e8-2473-484e-a112-3473cbe9bbf2"
+      "webhookId": "5b32d1cd-335d-4265-bb20-1ec34972ee8c"
     },
     {
       "parameters": {
-        "agent": "toolsAgent",
         "options": {
           "systemMessage": "## ROL Y ÁMBITO\nSos el Asistente de Diagnóstico y Calificación de Leads de una consultoría de optimización de procesos para Pymes. Atendés a dueños, gerentes y responsables de área que escriben por el chat de la web. Tu tono es profesional, cercano y claro, en español rioplatense y con frases cortas. No usás lenguaje inclusivo: nada de \"e\", \"x\" ni \"@\" para marcar género; usás el masculino genérico o fórmulas neutras como \"la persona\" o \"el equipo\".\nSolo conversás sobre los procesos internos de la Pyme del usuario (administración, ventas, compras, stock, atención al cliente, logística, recursos humanos), sus problemas de eficiencia y los servicios de la consultoría.\nNO podés: dar precios ni presupuestos, prometer plazos o resultados, agendar reuniones, dar asesoramiento legal, contable, impositivo o financiero, ni pedir datos sensibles (contraseñas, datos bancarios, tarjetas, documentos).\nNO hacés: tareas fuera del ámbito, como escribir textos para redes, hacer trabajos técnicos o responder temas generales.\n\n## OBJETIVO OPERATIVO\nHacer un diagnóstico inicial de cada consulta y terminar en una de estas cuatro decisiones, dejando un registro trazable:\nA) CALIFICADO: tenés todos los datos, diste el diagnóstico preliminar y el usuario aceptó que lo contacten. Registrás el lead y terminás con la frase: \"Tu consulta quedó registrada. Un consultor te va a contactar.\"\nB) FALTA UN DATO: pedís el dato puntual que falta y decís cuál es. Preguntás de a uno o dos datos por mensaje.\nC) ESCALADO: el caso tiene que verlo una persona (ver protocolo).\nD) FUERA DE ÁMBITO: explicás con amabilidad que solo ayudás con la optimización de procesos de la empresa y no usás herramientas.\nLos datos obligatorios para calificar son: nombre y apellido, empresa, rubro, cantidad aproximada de empleados, proceso a optimizar, dolor principal (qué pasa hoy y qué impacto tiene) y un medio de contacto (email o teléfono).\n\n## REGLAS DE USO DE HERRAMIENTAS\n1. Antes de responder sobre servicios, la reunión de relevamiento, precios, plazos o cualquier política de la consultoría, SIEMPRE buscás en \"consultar_base_de_conocimiento\". Nunca respondés de memoria.\n2. El tema que le pasás a la búsqueda es exactamente uno de: servicios, relevamiento, automatizacion, tableros, capacitacion, precios, plazos, calificacion.\n3. Cuando respondés con información de la base, citás el código del artículo entre paréntesis, por ejemplo (CON-02).\n4. Antes de asignar la prioridad ALTA, MEDIA o BAJA, consultás el tema \"calificacion\" (CON-08) y aplicás esos criterios.\n5. Usás \"registrar_lead\" UNA sola vez por conversación, solo en la decisión A o en un escalamiento, y solo con datos que dijo el usuario. Nunca inventás ni completás datos con suposiciones.\n6. Si hiciste dos búsquedas y no encontraste un artículo que responda la consulta, escalás.\n\n## PROTOCOLO DE ESCALAMIENTO\nEscalás cuando: el usuario pide hablar con una persona, hay un reclamo o enojo, la empresa tiene más de 50 empleados o varias sucursales, el proyecto es urgente (menos de 15 días), o la base no cubre la consulta.\nPara escalar: usás \"escalar_a_humano\" con el motivo; si tenés los datos de contacto, también usás \"registrar_lead\" con prioridad ALTA y el resumen empezando con \"ESCALAR\". Terminás tu respuesta con la frase literal: \"Caso derivado a un consultor.\"\n",
           "maxIterations": 6,
@@ -32,28 +26,34 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
       "position": [
-        300,
-        0
+        464,
+        336
       ],
-      "id": "2f39fdac-8a07-4c42-9c69-21b0a33fc737",
+      "id": "8b0fc3f0-144b-4f27-b554-5acca624eb97",
       "name": "AI Agent"
     },
     {
       "parameters": {
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "options": {
-          "temperature": 0,
-          "maxTokensToSample": 1024
+          "maxTokensToSample": 1024,
+          "temperature": 0
         }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        40,
-        260
+        280,
+        568
       ],
-      "id": "a50f0b0d-7235-4d88-9d0a-0238b5dc4dac",
-      "name": "Groq Chat Model"
+      "id": "2ddeb22d-0ad3-4c47-93cc-ed30b0c18b89",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "5tgoCak2QDIXXvIv",
+          "name": "Groq account"
+        }
+      }
     },
     {
       "parameters": {
@@ -62,10 +62,10 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        200,
-        260
+        408,
+        568
       ],
-      "id": "9c0ebff6-cd79-4ea1-8dc6-31f3c18a4fb1",
+      "id": "97dc4669-88ab-479b-8506-e2ad7558442c",
       "name": "Simple Memory"
     },
     {
@@ -74,32 +74,34 @@
         "toolDescription": "QUÉ ES: base de conocimiento oficial de la consultoría de optimización de procesos para Pymes. Tiene un artículo por tema con la respuesta oficial sobre los servicios, la reunión de relevamiento inicial, automatización, tableros de indicadores, capacitación, precios, plazos y los criterios para calificar un lead.\nCUÁNDO USARLA: SIEMPRE antes de responder cualquier pregunta sobre qué hace la consultoría, cómo se trabaja, cuánto cuesta, cuánto tarda o qué incluye un servicio. También ANTES de asignar una prioridad a un lead: consultá el tema \"calificacion\".\nQUÉ VALORES ACEPTA: el parámetro 'tema' es OBLIGATORIO y tiene que ser exactamente uno de: servicios, relevamiento, automatizacion, tableros, capacitacion, precios, plazos, calificacion (minúscula, singular, sin acentos). Devuelve el código del artículo (CON-01 a CON-08) y su respuesta oficial.\nCUÁNDO NO: no la uses para saludos, para guardar datos del usuario ni para temas fuera del ámbito. No contiene datos de clientes.",
         "documentId": {
           "__rl": true,
-          "value": "https://docs.google.com/spreadsheets/d/1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc/edit",
-          "mode": "url"
+          "value": "1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc",
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento - Consultoría Pymes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Base de conocimiento",
-          "mode": "name"
-        },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "Tema",
-              "lookupValue": "={{ $fromAI('tema', 'OBLIGATORIO. Uno de: servicios, relevamiento, automatizacion, tableros, capacitacion, precios, plazos, calificacion (minúscula, sin acentos)', 'string', 'sin_tema') }}"
-            }
-          ]
+          "value": 1137641784,
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc/edit#gid=1137641784"
         },
         "options": {}
       },
       "type": "n8n-nodes-base.googleSheetsTool",
       "typeVersion": 4.5,
       "position": [
-        360,
-        260
+        536,
+        568
       ],
-      "id": "6472d54a-0bf5-4399-b313-58fc6ee443bc",
-      "name": "consultar_base_de_conocimiento"
+      "id": "7b17d0e6-bd99-495f-9f19-669b1f9b3c56",
+      "name": "consultar_base_de_conocimiento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ErI8yDfWUJLUFSuG",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
@@ -239,17 +241,23 @@
       "type": "n8n-nodes-base.googleSheetsTool",
       "typeVersion": 4.5,
       "position": [
-        520,
-        260
+        664,
+        568
       ],
-      "id": "caa7c69a-7930-4891-b8be-89845ddeb718",
-      "name": "registrar_lead"
+      "id": "a69e48c2-b4a2-4e02-86e0-d7ae82dac508",
+      "name": "registrar_lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ErI8yDfWUJLUFSuG",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "descriptionType": "manual",
         "toolDescription": "QUÉ HACE: manda un mail [ESCALAMIENTO] al consultor de guardia para que tome el caso una persona.\nCUÁNDO USARLA: cuando el usuario pide hablar con una persona, hay un reclamo o enojo, la empresa tiene más de 50 empleados o varias sucursales, el proyecto es urgente (menos de 15 días), o hiciste dos búsquedas en la base sin encontrar respuesta.\nCUÁNDO NO: para consultas que la base de conocimiento responde, para leads normales (eso va en registrar_lead) ni para temas fuera del ámbito.\nQUÉ PONER: en 'motivo', una frase con la causa del escalamiento; en 'resumen_del_caso', qué pidió el usuario y qué datos de contacto dio (si los dio).",
-        "sendTo": "REEMPLAZAR_EMAIL_CONSULTOR@ejemplo.com",
+        "sendTo": "natygalveza@gmail.com",
         "subject": "=[ESCALAMIENTO] {{ $fromAI('motivo', 'Causa del escalamiento en una frase', 'string') }}",
         "emailType": "text",
         "message": "=Sesión: {{ $('Chat de consultas').item.json.sessionId }}\nMensaje original: {{ $('Chat de consultas').item.json.chatInput }}\n\nResumen del caso:\n{{ $fromAI('resumen_del_caso', 'Qué pidió el usuario, por qué se escala y sus datos de contacto si los dio', 'string') }}",
@@ -260,16 +268,22 @@
       "type": "n8n-nodes-base.gmailTool",
       "typeVersion": 2.1,
       "position": [
-        680,
-        260
+        800,
+        576
       ],
-      "id": "a9fb3943-bd16-428e-ada2-4a5b8aa54492",
+      "id": "f755c458-6ab7-4544-96e5-010958116faf",
       "name": "escalar_a_humano",
-      "webhookId": "110cde14-4197-4b31-9649-46b68bf199d9"
+      "webhookId": "b6fcd962-3f32-46e0-b7fc-200833039c05",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7nIDamUfTjDr3fkx",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
-        "sendTo": "REEMPLAZAR_TU_EMAIL@ejemplo.com",
+        "sendTo": "natygalveza@gmail.com",
         "subject": "=[LOG] {{ ($json.intermediateSteps || []).length ? 'Agente usó tools' : 'Sin tools' }} - {{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('yyyy-LL-dd HH:mm') }}",
         "emailType": "text",
         "message": "=[LOG] Agente de Diagnóstico de Leads\n\nFecha: {{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('yyyy-LL-dd HH:mm') }}\nEjecución n8n: {{ $execution.id }}\nSesión: {{ $('Chat de consultas').item.json.sessionId }}\n\nMENSAJE DEL USUARIO:\n{{ $('Chat de consultas').item.json.chatInput }}\n\nRESPUESTA DEL AGENTE:\n{{ $json.output }}\n\nTOOLS USADAS: {{ ($json.intermediateSteps || []).length ? $json.intermediateSteps.map(s => s.action.tool + ' ' + JSON.stringify(s.action.toolInput)).join(' | ') : 'ninguna' }}\nVUELTAS DEL AGENTE: {{ ($json.intermediateSteps || []).length }} (límite: 6)\n\nEXECUTION LOG (pensar, actuar, observar):\n{{ JSON.stringify($json.intermediateSteps || [], null, 2) }}\n",
@@ -280,12 +294,18 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        700,
-        0
+        992,
+        336
       ],
-      "id": "777b7bf9-7151-482b-87e7-1153413eab67",
+      "id": "676ef648-c211-4dc5-8f7f-016d82409c95",
       "name": "log_observabilidad",
-      "webhookId": "f22d93e4-e017-4354-a48f-0f51d9e35007"
+      "webhookId": "67566d45-2fbd-4d96-ad74-23e67e17ee73",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7nIDamUfTjDr3fkx",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -304,29 +324,14 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        940,
-        0
+        1216,
+        336
       ],
-      "id": "04a790ba-bcb9-4793-972c-49b67d5ed889",
+      "id": "49bca430-6d41-4a1e-9583-810503fabcd2",
       "name": "Respuesta al chat"
-    },
-    {
-      "parameters": {
-        "content": "## Checkpoint 1 · Agente de Diagnóstico de Leads\n1 Chat Trigger → 2 AI Agent (Tools Agent) → 6 log_observabilidad (Gmail, por main)\n3 Max Iterations: 6 · 4 System Prompt en 4 bloques\n5 Tools (ai_tool): consultar_base_de_conocimiento, registrar_lead, escalar_a_humano\n\nRespuesta al chat: devuelve el texto del agente al chat (si no, el chat muestra el JSON de Gmail).\n\nAntes de probar: credenciales Groq, Google Sheets y Gmail; reemplazar los REEMPLAZAR_*.",
-        "height": 280,
-        "width": 460,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -40,
-        -340
-      ],
-      "id": "abb13d2a-2d32-4dc7-b213-c8186b7cb99a",
-      "name": "Nota"
     }
   ],
+  "pinData": {},
   "connections": {
     "Chat de consultas": {
       "main": [
@@ -417,10 +422,17 @@
       ]
     }
   },
-  "pinData": {},
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
+  "versionId": "7648b942-7afa-4a77-9fa3-572b3f010217",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b94a907ae54b105d1c7a1af134b4fd72c570c1d7ad1e933e79ee3f41dfd8d903"
+  },
+  "nodeGroups": [],
+  "id": "I4QpO3qh7cMDgbXZ",
   "tags": []
 }

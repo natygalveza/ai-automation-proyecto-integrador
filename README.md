@@ -6,7 +6,7 @@
 
 ```
 [Chat de consultas] → [AI Agent · Tools Agent · Max Iterations 6] → [log_observabilidad (Gmail)] → [Respuesta al chat]
-                          ├─ ai_languageModel: Groq Chat Model (llama-3.3-70b-versatile, temperatura 0)
+                          ├─ ai_languageModel: Groq Chat Model (openai/gpt-oss-120b)
                           ├─ ai_memory: Simple Memory (10 mensajes)
                           └─ ai_tool: consultar_base_de_conocimiento (Sheets) · registrar_lead (Sheets) · escalar_a_humano (Gmail)
 ```
