@@ -3,16 +3,13 @@
   "nodes": [
     {
       "parameters": {
-        "inputSource": "workflowInputs",
         "workflowInputs": {
           "values": [
             {
-              "name": "mensaje",
-              "type": "string"
+              "name": "mensaje"
             },
             {
-              "name": "sessionId",
-              "type": "string"
+              "name": "sessionId"
             }
           ]
         }
@@ -20,11 +17,12 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        200,
-        300
+        64,
+        368
       ],
-      "id": "02a84e09-4f9b-4a29-9b57-8b2482cf4692",
-      "name": "Recibir pedido del Manager"
+      "id": "46deea68-647c-4caa-a620-81e27120d0a0",
+      "name": "Recibir pedido del Manager",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -38,10 +36,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
       "position": [
-        460,
-        300
+        320,
+        368
       ],
-      "id": "b6b1a90f-2b8e-4aa3-8815-b07b46f95a41",
+      "id": "2b7502cf-6aea-4f0a-9dae-a1f7f2a3a551",
       "name": "AI Agent (Diagnóstico)",
       "onError": "continueErrorOutput"
     },
@@ -56,10 +54,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        300,
-        560
+        160,
+        624
       ],
-      "id": "3c57a98a-599b-48c7-8776-6e799f583b38",
+      "id": "365b68d3-abde-403b-a8a4-fbddce5515fe",
       "name": "Groq Chat Model",
       "credentials": {
         "groqApi": {
@@ -77,10 +75,10 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        440,
-        560
+        304,
+        624
       ],
-      "id": "ec410b32-d06b-4ac0-ad05-108c0f7c9f33",
+      "id": "2779c77c-7630-40e2-b4bb-7d02b47105b3",
       "name": "Simple Memory"
     },
     {
@@ -106,10 +104,10 @@
       "type": "n8n-nodes-base.googleSheetsTool",
       "typeVersion": 4.5,
       "position": [
-        580,
-        560
+        448,
+        624
       ],
-      "id": "61709d0c-4038-4a96-a407-bc6dc3187e24",
+      "id": "9f744d90-04bf-446a-8ff0-7a2b1de18689",
       "name": "consultar_base_de_conocimiento",
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -256,10 +254,10 @@
       "type": "n8n-nodes-base.googleSheetsTool",
       "typeVersion": 4.5,
       "position": [
-        720,
-        560
+        576,
+        624
       ],
-      "id": "6853fe74-a33d-434f-9373-77c4b4abfa4d",
+      "id": "dece1f0e-42eb-4393-a7fb-2001588c5a75",
       "name": "registrar_lead",
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -292,23 +290,23 @@
             },
             {
               "id": "6f09f613-c3d1-4dff-afec-19976f5cf617",
-              "name": "parametros",
+              "name": "=parametros",
               "value": "={{ $('Recibir pedido del Manager').first().json }}",
               "type": "object"
             }
           ]
         },
-        "includeOtherFields": false,
         "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        860,
-        220
+        720,
+        288
       ],
-      "id": "c06aad33-826d-4138-b024-b7dd273ce15a",
-      "name": "Contrato de salida"
+      "id": "47a86406-4907-4ace-b065-26f5f03473c3",
+      "name": "Contrato de salida",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -340,35 +338,36 @@
             }
           ]
         },
-        "includeOtherFields": false,
         "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        860,
-        420
+        720,
+        480
       ],
-      "id": "e22e3b65-e58f-423b-b550-f0013f81a1eb",
-      "name": "Contrato de error"
+      "id": "a469a042-7400-4e98-8d82-2fe63d79e0d9",
+      "name": "Contrato de error",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "content": "## Worker 1 - Diagnosticar lead (extracción y análisis)\nEs el agente del Checkpoint 1 convertido en especialista: ya no le escribe el usuario, lo llama el Manager.\n\n**Qué cambió:** entra por *Execute Workflow Trigger* (solo `mensaje` y `sessionId`), se fue la tool de escalar (avisar a un consultor es trabajo del Worker 2) y sale siempre por un contrato JSON.\n\n**Fallos:** el agente tiene *On Error: Continue (using error output)*. Si falla el modelo o la planilla, sale por *Contrato de error* con `status: error`. En Settings tiene *Timeout Workflow* de 60 segundos.",
-        "width": 900,
         "height": 220,
+        "width": 900,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        140,
-        -60
+        0,
+        0
       ],
-      "id": "56f83446-b580-448f-a5a1-4daeac39cbeb",
+      "id": "65002ef0-b236-49c3-8e35-76fec6d027bc",
       "name": "Nota Worker 1"
     }
   ],
+  "pinData": {},
   "connections": {
     "Recibir pedido del Manager": {
       "main": [
@@ -444,12 +443,16 @@
       ]
     }
   },
-  "pinData": {},
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "executionTimeout": 60
+    "binaryMode": "separate"
   },
+  "versionId": "b825b521-4278-411f-93ee-4c6db670ad24",
   "meta": {
-    "templateCredsSetupCompleted": true
-  }
+    "instanceId": "b94a907ae54b105d1c7a1af134b4fd72c570c1d7ad1e933e79ee3f41dfd8d903"
+  },
+  "nodeGroups": [],
+  "id": "zqOi1r2cySAXGp2e",
+  "tags": []
 }
