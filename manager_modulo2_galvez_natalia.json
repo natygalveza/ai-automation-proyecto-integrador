@@ -206,7 +206,10 @@
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
-          "value": {},
+          "value": {
+            "mensaje": "={{ $json.mensaje }}",
+            "sessionId": "={{ $json.sessionId }}"
+          },
           "matchingColumns": [],
           "schema": [
             {
@@ -964,7 +967,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "82bb6973-a060-45b5-9856-c990fe7d0390",
+  "versionId": "00802018-6532-41c8-895a-c20bb6c4a807",
   "meta": {
     "instanceId": "b94a907ae54b105d1c7a1af134b4fd72c570c1d7ad1e933e79ee3f41dfd8d903"
   },
