@@ -1,3 +1,52 @@
+# Proyecto integrador - AI Automation
+
+**Alumna:** Natalia Galvez
+**Curso:** AI Automation - Nivel avanzado
+
+| Checkpoint | Archivos |
+|---|---|
+| 2 - Orquestación multi-agente con sub-workflows | `manager_modulo2_galvez_natalia.json`, `worker1_modulo2_galvez_natalia.json`, `worker2_modulo2_galvez_natalia.json` |
+| 1 - Agente autónomo básico | `checkpoint1_natalia_galvez.json` |
+
+---
+
+# Checkpoint 2 - Orquestación multi-agente con sub-workflows
+
+El agente del Checkpoint 1 se partió en una red **Manager-Worker** con tres workflows separados. El Manager decide y delega; cada Worker hace una sola tarea y devuelve siempre el mismo contrato JSON.
+
+```
+[Chat de consultas] → [Clasificador (Manager)] → [Router por intención]
+                         ├ ai_languageModel: Groq (openai/gpt-oss-120b, temp 0)
+                         └ ai_outputParser:  Contrato de clasificación (enum cerrado)
+
+Router:  confianza < 0.5  → Preparar datos Worker 2 → Ejecutar Worker 2 (revisión humana)
+         CONSULTA_PYME    → Preparar datos Worker 1 → Ejecutar Worker 1 → ¿Lo resolvió?
+                                                                          ├ sí → respuesta al usuario
+                                                                          └ ESCALADO o falla → Worker 2
+         PEDIDO_HUMANO    → Preparar datos Worker 2 → Ejecutar Worker 2
+         FUERA_DE_AMBITO  → respuesta fija
+
+Todas las rutas → Contrato de salida → log_observabilidad (Gmail) → Respuesta al chat
+```
+
+| Workflow | Trigger | Tarea | Salida |
+|---|---|---|---|
+| **Manager - Diagnóstico de Leads** | Chat Trigger | Clasifica la intención (CONSULTA_PYME, PEDIDO_HUMANO, FUERA_DE_AMBITO) y delega | `workers`, `intencion`, `parametros`, `decision`, `respuesta` |
+| **Worker 1 - Diagnosticar lead** | Execute Workflow Trigger (`mensaje`, `sessionId`) | El agente del Checkpoint 1: consulta la base, diagnostica, califica y registra el lead | `status`, `worker`, `data.decision`, `data.respuesta`, `parametros` |
+| **Worker 2 - Notificar consultor** | Execute Workflow Trigger (`mensaje`, `sessionId`, `origen`, `motivo`) | Manda el mail [ESCALAMIENTO] al consultor con una plantilla | `status`, `worker`, `data.notificado`, `parametros` |
+
+**Handoff:** un nodo Set antes de cada Execute Workflow deja pasar solo el mínimo viable. Los dos Execute Workflow tienen **Wait for sub-workflow completion** activado.
+
+**Fallos:** el AI Agent del Worker 1 y el Gmail del Worker 2 tienen *On Error: Continue (using error output)* y devuelven `{"status": "error", ...}`. Timeout Workflow de 60 s (Worker 1) y 30 s (Worker 2). Ejecutar Worker 1 tiene Retry On Fail (2 intentos).
+
+## Cómo importarlo
+
+1. Importar primero `worker1_modulo2_galvez_natalia.json` y `worker2_modulo2_galvez_natalia.json`, asignar credenciales (Groq, Google Sheets, Gmail) y guardar.
+2. Importar `manager_modulo2_galvez_natalia.json`. En **Ejecutar Worker 1** y **Ejecutar Worker 2**, elegir cada Worker de la lista (From list).
+3. Abrir **Open chat** en el Manager y probar con los mensajes de la tabla del Checkpoint 1.
+
+---
+
 # Checkpoint 1 - Agente autónomo básico en n8n
 
 **Alumna:** Natalia Galvez

@@ -1,0 +1,205 @@
+{
+  "name": "Worker 2 - Notificar consultor",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "mensaje"
+            },
+            {
+              "name": "sessionId"
+            },
+            {
+              "name": "origen"
+            },
+            {
+              "name": "motivo"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        384
+      ],
+      "id": "3e00696e-dd39-40b2-8904-95c286a70fbf",
+      "name": "Recibir caso derivado",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "natygalveza@gmail.com",
+        "subject": "=[ESCALAMIENTO] {{ $json.origen }} - Diagnóstico de Leads",
+        "emailType": "text",
+        "message": "=Hola. El sistema de diagnóstico de leads derivó un caso para que lo tome un consultor.\n\nPor qué llega: {{ $json.origen }}\nMotivo: {{ $json.motivo }}\n\nMensaje del usuario:\n{{ $json.mensaje }}\n\nSesión del chat: {{ $json.sessionId }}\n\nRevisá la planilla Leads por si el caso quedó registrado con prioridad ALTA y contactalo dentro de las 48 horas hábiles.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        384
+      ],
+      "id": "618b69a1-2d37-427f-a8c3-f6d1af25a52e",
+      "name": "Mail al consultor",
+      "webhookId": "39d99a42-752c-462e-a2ee-4e1a96127764",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7nIDamUfTjDr3fkx",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dec0cafe-da02-4bc4-b21a-fdb2c4e27e3c",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "0e8b5c7b-d518-4ca7-8100-ea62ca0f63b5",
+              "name": "worker",
+              "value": "Worker 2 - Notificar consultor",
+              "type": "string"
+            },
+            {
+              "id": "5f50df55-d9c0-4c73-b823-58be23a8ae29",
+              "name": "data",
+              "value": "={{ { notificado: true, message_id: $json.id } }}",
+              "type": "object"
+            },
+            {
+              "id": "7ebe5f91-0d01-4c8a-aa78-51f25a08b509",
+              "name": "parametros",
+              "value": "={{ $('Recibir caso derivado').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        304
+      ],
+      "id": "3988d385-92a5-4ab4-a41c-5d21cc8a7884",
+      "name": "Contrato de salida",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c584f71c-b8eb-4b4e-9657-731a84afe647",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "92eae880-a85b-41c5-8c4c-144d438022a9",
+              "name": "worker",
+              "value": "Worker 2 - Notificar consultor",
+              "type": "string"
+            },
+            {
+              "id": "ef9b0aa5-24b0-45cd-a148-07b0d9c6264d",
+              "name": "data",
+              "value": "={{ { notificado: false, motivo: String($json.error?.message ?? $json.error ?? 'no salió el mail al consultor') } }}",
+              "type": "object"
+            },
+            {
+              "id": "31709b7f-d522-44a2-95fb-ae909415af38",
+              "name": "parametros",
+              "value": "={{ $('Recibir caso derivado').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        496
+      ],
+      "id": "baafa08e-4d4c-4c74-99a3-60fd11aaf1ff",
+      "name": "Contrato de error",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Worker 2 - Notificar consultor (redacción de correos)\nUna sola tarea: arma el mail [ESCALAMIENTO] con una plantilla y se lo manda al consultor de guardia. Sin IA y con un solo destinatario (mínimo privilegio).\n\n**Entra:** `mensaje`, `sessionId`, `origen` y `motivo`.\n**Sale:** `status`, `worker`, `data`, `parametros`.\n\n**Fallos:** Gmail tiene *On Error: Continue (using error output)*. Si el mail no sale (por ejemplo, credencial vencida), devuelve `status: error` y el Manager igual le responde al usuario. Timeout del workflow: 30 segundos.",
+        "height": 240,
+        "width": 760,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d1590d35-faef-4c37-ad07-33b3a400e3bb",
+      "name": "Nota Worker 2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir caso derivado": {
+      "main": [
+        [
+          {
+            "node": "Mail al consultor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail al consultor": {
+      "main": [
+        [
+          {
+            "node": "Contrato de salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato de error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "296cef43-f491-47d2-bbe6-db172b6b6128",
+  "meta": {
+    "instanceId": "b94a907ae54b105d1c7a1af134b4fd72c570c1d7ad1e933e79ee3f41dfd8d903"
+  },
+  "nodeGroups": [],
+  "id": "cc8J1Vgf7V8wfqPq",
+  "tags": []
+}
