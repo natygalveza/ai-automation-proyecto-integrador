@@ -1,0 +1,203 @@
+{
+  "name": "Worker 2 - Notificar consultor",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "mensaje",
+              "type": "string"
+            },
+            {
+              "name": "sessionId",
+              "type": "string"
+            },
+            {
+              "name": "origen",
+              "type": "string"
+            },
+            {
+              "name": "motivo",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ],
+      "id": "c8a6c0f2-9dae-401d-92a1-6c73c06f8d6b",
+      "name": "Recibir caso derivado"
+    },
+    {
+      "parameters": {
+        "sendTo": "natygalveza@gmail.com",
+        "subject": "=[ESCALAMIENTO] {{ $json.origen }} - Diagnóstico de Leads",
+        "emailType": "text",
+        "message": "=Hola. El sistema de diagnóstico de leads derivó un caso para que lo tome un consultor.\n\nPor qué llega: {{ $json.origen }}\nMotivo: {{ $json.motivo }}\n\nMensaje del usuario:\n{{ $json.mensaje }}\n\nSesión del chat: {{ $json.sessionId }}\n\nRevisá la planilla Leads por si el caso quedó registrado con prioridad ALTA y contactalo dentro de las 48 horas hábiles.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        460,
+        300
+      ],
+      "id": "f3ea70c9-990b-4d7c-9c1f-aa7dbb0e216f",
+      "name": "Mail al consultor",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7nIDamUfTjDr3fkx",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dec0cafe-da02-4bc4-b21a-fdb2c4e27e3c",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "0e8b5c7b-d518-4ca7-8100-ea62ca0f63b5",
+              "name": "worker",
+              "value": "Worker 2 - Notificar consultor",
+              "type": "string"
+            },
+            {
+              "id": "5f50df55-d9c0-4c73-b823-58be23a8ae29",
+              "name": "data",
+              "value": "={{ { notificado: true, message_id: $json.id } }}",
+              "type": "object"
+            },
+            {
+              "id": "7ebe5f91-0d01-4c8a-aa78-51f25a08b509",
+              "name": "parametros",
+              "value": "={{ $('Recibir caso derivado').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        220
+      ],
+      "id": "d864b83e-88c9-4025-9616-7561a9509ae3",
+      "name": "Contrato de salida"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c584f71c-b8eb-4b4e-9657-731a84afe647",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "92eae880-a85b-41c5-8c4c-144d438022a9",
+              "name": "worker",
+              "value": "Worker 2 - Notificar consultor",
+              "type": "string"
+            },
+            {
+              "id": "ef9b0aa5-24b0-45cd-a148-07b0d9c6264d",
+              "name": "data",
+              "value": "={{ { notificado: false, motivo: String($json.error?.message ?? $json.error ?? 'no salió el mail al consultor') } }}",
+              "type": "object"
+            },
+            {
+              "id": "31709b7f-d522-44a2-95fb-ae909415af38",
+              "name": "parametros",
+              "value": "={{ $('Recibir caso derivado').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        420
+      ],
+      "id": "55c8bdc0-55a1-4070-9e1d-8c85193bb9b3",
+      "name": "Contrato de error"
+    },
+    {
+      "parameters": {
+        "content": "## Worker 2 - Notificar consultor (redacción de correos)\nUna sola tarea: arma el mail [ESCALAMIENTO] con una plantilla y se lo manda al consultor de guardia. Sin IA y con un solo destinatario (mínimo privilegio).\n\n**Entra:** `mensaje`, `sessionId`, `origen` y `motivo`.\n**Sale:** `status`, `worker`, `data`, `parametros`.\n\n**Fallos:** Gmail tiene *On Error: Continue (using error output)*. Si el mail no sale (por ejemplo, credencial vencida), devuelve `status: error` y el Manager igual le responde al usuario. Timeout del workflow: 30 segundos.",
+        "width": 760,
+        "height": 240,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        -80
+      ],
+      "id": "c59c4ac8-76cb-46e6-a988-a7e9fc04babe",
+      "name": "Nota Worker 2"
+    }
+  ],
+  "connections": {
+    "Recibir caso derivado": {
+      "main": [
+        [
+          {
+            "node": "Mail al consultor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail al consultor": {
+      "main": [
+        [
+          {
+            "node": "Contrato de salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato de error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 30
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

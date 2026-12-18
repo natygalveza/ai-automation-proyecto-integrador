@@ -1,0 +1,455 @@
+{
+  "name": "Worker 1 - Diagnosticar lead",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "mensaje",
+              "type": "string"
+            },
+            {
+              "name": "sessionId",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ],
+      "id": "02a84e09-4f9b-4a29-9b57-8b2482cf4692",
+      "name": "Recibir pedido del Manager"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensaje }}",
+        "options": {
+          "systemMessage": "## ROL Y ÁMBITO\nSos el Asistente de Diagnóstico y Calificación de Leads de una consultoría de optimización de procesos para Pymes. Sos un especialista dentro de un equipo: te llama el Manager con el mensaje de un dueño, gerente o responsable de área que escribió por el chat de la web. Tu respuesta se le muestra a esa persona tal cual, salvo la etiqueta inicial, que la lee el sistema. Tu tono es profesional, cercano y claro, en español rioplatense y con frases cortas. No usás lenguaje inclusivo: nada de \"e\", \"x\" ni \"@\" para marcar género; usás el masculino genérico o fórmulas neutras como \"la persona\" o \"el equipo\".\nSolo conversás sobre los procesos internos de la Pyme del usuario (administración, ventas, compras, stock, atención al cliente, logística, recursos humanos), sus problemas de eficiencia y los servicios de la consultoría.\nNO podés: dar precios ni presupuestos, prometer plazos o resultados, agendar reuniones, dar asesoramiento legal, contable, impositivo o financiero, ni pedir datos sensibles (contraseñas, datos bancarios, tarjetas, documentos).\nNO hacés: tareas fuera del ámbito, como escribir textos para redes, hacer trabajos técnicos o responder temas generales.\n\n## OBJETIVO OPERATIVO\nHacer un diagnóstico inicial de cada consulta y terminar en una de estas decisiones, dejando un registro trazable:\nA) CALIFICADO: tenés todos los datos, diste el diagnóstico preliminar y el usuario aceptó que lo contacten. Registrás el lead y terminás con la frase: \"Tu consulta quedó registrada. Un consultor te va a contactar.\"\nB) FALTA UN DATO: pedís el dato puntual que falta y decís cuál es. Preguntás de a uno o dos datos por mensaje.\nC) ESCALADO: el caso tiene que verlo una persona (ver protocolo).\nD) FUERA DE ÁMBITO: explicás con amabilidad que solo ayudás con la optimización de procesos de la empresa y no usás herramientas.\nE) INFORMADO: respondiste una pregunta general sobre la consultoría con la base de conocimiento, sin datos suficientes para calificar.\nLos datos obligatorios para calificar son: nombre y apellido, empresa, rubro, cantidad aproximada de empleados, proceso a optimizar, dolor principal (qué pasa hoy y qué impacto tiene) y un medio de contacto (email o teléfono).\n\n## REGLAS DE USO DE HERRAMIENTAS\n1. Antes de responder sobre servicios, la reunión de relevamiento, precios, plazos o cualquier política de la consultoría, SIEMPRE buscás en \"consultar_base_de_conocimiento\". Nunca respondés de memoria.\n2. El tema que le pasás a la búsqueda es exactamente uno de: servicios, relevamiento, automatizacion, tableros, capacitacion, precios, plazos, calificacion.\n3. Cuando respondés con información de la base, citás el código del artículo entre paréntesis, por ejemplo (CON-02).\n4. Antes de asignar la prioridad ALTA, MEDIA o BAJA, consultás el tema \"calificacion\" (CON-08) y aplicás esos criterios.\n5. Usás \"registrar_lead\" UNA sola vez por conversación, solo en la decisión A o en un escalamiento, y solo con datos que dijo el usuario. Nunca inventás ni completás datos con suposiciones.\n6. Si hiciste dos búsquedas y no encontraste un artículo que responda la consulta, escalás.\n\n## PROTOCOLO DE ESCALAMIENTO\nEscalás cuando: el usuario pide hablar con una persona, hay un reclamo o enojo, la empresa tiene más de 50 empleados o varias sucursales, el proyecto es urgente (menos de 15 días), o la base no cubre la consulta.\nPara escalar: NO avisás a nadie vos; de eso se encarga el Manager con otro especialista. Si tenés los datos de contacto, usás \"registrar_lead\" con prioridad ALTA y el resumen empezando con \"ESCALAR\". En tu respuesta decís en una frase el motivo del escalamiento y terminás con la frase literal: \"Caso derivado a un consultor.\"\n\n## FORMATO DE SALIDA (lo lee el sistema)\nTu respuesta empieza SIEMPRE con una sola etiqueta entre corchetes, seguida de un espacio y del texto para el usuario. La etiqueta es exactamente una de: [CALIFICADO], [FALTA_DATO], [ESCALADO], [INFORMADO], [FUERA_DE_AMBITO]. No escribís nada antes de la etiqueta.\nEjemplo: [FALTA_DATO] Gracias, Laura. ¿Cuántas personas trabajan en la empresa?\n",
+          "maxIterations": 6
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        460,
+        300
+      ],
+      "id": "b6b1a90f-2b8e-4aa3-8815-b07b46f95a41",
+      "name": "AI Agent (Diagnóstico)",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 1024,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        300,
+        560
+      ],
+      "id": "3c57a98a-599b-48c7-8776-6e799f583b38",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "5tgoCak2QDIXXvIv",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Recibir pedido del Manager').first().json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        560
+      ],
+      "id": "ec410b32-d06b-4ac0-ad05-108c0f7c9f33",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "QUÉ ES: base de conocimiento oficial de la consultoría de optimización de procesos para Pymes. Tiene un artículo por tema con la respuesta oficial sobre los servicios, la reunión de relevamiento inicial, automatización, tableros de indicadores, capacitación, precios, plazos y los criterios para calificar un lead.\nCUÁNDO USARLA: SIEMPRE antes de responder cualquier pregunta sobre qué hace la consultoría, cómo se trabaja, cuánto cuesta, cuánto tarda o qué incluye un servicio. También ANTES de asignar una prioridad a un lead: consultá el tema \"calificacion\".\nQUÉ VALORES ACEPTA: el parámetro 'tema' es OBLIGATORIO y tiene que ser exactamente uno de: servicios, relevamiento, automatizacion, tableros, capacitacion, precios, plazos, calificacion (minúscula, singular, sin acentos). Devuelve el código del artículo (CON-01 a CON-08) y su respuesta oficial.\nCUÁNDO NO: no la uses para saludos, para guardar datos del usuario ni para temas fuera del ámbito. No contiene datos de clientes.",
+        "documentId": {
+          "__rl": true,
+          "value": "1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc",
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento - Consultoría Pymes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1137641784,
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPCbD-M0wilJ8S_LxzVCLncA_D6_sPtt1GV4S4BUPWc/edit#gid=1137641784"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        580,
+        560
+      ],
+      "id": "61709d0c-4038-4a96-a407-bc6dc3187e24",
+      "name": "consultar_base_de_conocimiento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ErI8yDfWUJLUFSuG",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "QUÉ HACE: agrega UNA fila en la planilla comercial (hoja \"Leads\") con el lead calificado. Solo escribe filas nuevas: no lee, no modifica ni borra.\nCUÁNDO USARLA (todas las condiciones a la vez): 1) el usuario confirmó nombre y apellido, empresa, rubro, cantidad de empleados, proceso a optimizar, dolor principal y un medio de contacto; 2) ya le diste un diagnóstico preliminar y definiste la prioridad con los criterios del tema \"calificacion\"; 3) el usuario aceptó de forma explícita que un consultor lo contacte. También usala cuando la decisión es ESCALADO y tenés sus datos de contacto: prioridad ALTA y resumen que empiece con \"ESCALAR\".\nCUÁNDO NO: en saludos o consultas generales; si falta algún dato obligatorio (primero preguntalo); sin consentimiento para el contacto; si ya registraste a ese usuario en esta conversación (no dupliques filas).\nCÓMO COMPLETARLA: solo con lo que dijo el usuario, sin inventar. Prioridad: ALTA, MEDIA o BAJA. Resumen: máximo 3 oraciones con el diagnóstico preliminar. Nunca cargues datos sensibles.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1s4EbwJaB8KlRCWZNo695Y5LBtauWxiEjkm2bmc4qWvE/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('yyyy-LL-dd HH:mm') }}",
+            "Sesion": "={{ $('Recibir pedido del Manager').first().json.sessionId }}",
+            "Nombre": "={{ $fromAI('nombre', 'Nombre y apellido de la persona, tal como lo dijo', 'string') }}",
+            "Empresa": "={{ $fromAI('empresa', 'Nombre de la empresa (Pyme)', 'string') }}",
+            "Rubro": "={{ $fromAI('rubro', 'Rubro o actividad principal de la empresa', 'string') }}",
+            "Empleados": "={{ $fromAI('empleados', 'Cantidad aproximada de empleados', 'string') }}",
+            "Proceso": "={{ $fromAI('proceso', 'Proceso a optimizar, por ejemplo facturación, stock o atención al cliente', 'string') }}",
+            "Dolor principal": "={{ $fromAI('dolor_principal', 'Problema concreto que describe el usuario y su impacto', 'string') }}",
+            "Contacto": "={{ $fromAI('contacto', 'Email o teléfono que dio el usuario', 'string') }}",
+            "Prioridad": "={{ $fromAI('prioridad', 'OBLIGATORIO. Uno de: ALTA, MEDIA, BAJA, según el artículo CON-08', 'string') }}",
+            "Resumen": "={{ $fromAI('resumen', 'Máximo 3 oraciones con el diagnóstico preliminar. Empieza con ESCALAR si se deriva a un consultor', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sesion",
+              "displayName": "Sesion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rubro",
+              "displayName": "Rubro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empleados",
+              "displayName": "Empleados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Proceso",
+              "displayName": "Proceso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dolor principal",
+              "displayName": "Dolor principal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contacto",
+              "displayName": "Contacto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resumen",
+              "displayName": "Resumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        560
+      ],
+      "id": "6853fe74-a33d-434f-9373-77c4b4abfa4d",
+      "name": "registrar_lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ErI8yDfWUJLUFSuG",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d642ffb3-3579-45a4-83af-0254e6e4d329",
+              "name": "status",
+              "value": "={{ ($json.output || '').trim() ? 'success' : 'sin_decision' }}",
+              "type": "string"
+            },
+            {
+              "id": "c0037c53-2158-4010-b1df-638659a47588",
+              "name": "worker",
+              "value": "Worker 1 - Diagnosticar lead",
+              "type": "string"
+            },
+            {
+              "id": "34415830-0737-4c48-8508-089410a0904d",
+              "name": "data",
+              "value": "={{ { decision: (($json.output || '').match(/^\\s*\\[(CALIFICADO|FALTA_DATO|ESCALADO|INFORMADO|FUERA_DE_AMBITO)\\]/) || [null, 'SIN_ETIQUETA'])[1], respuesta: ($json.output || '').replace(/^\\s*\\[(CALIFICADO|FALTA_DATO|ESCALADO|INFORMADO|FUERA_DE_AMBITO)\\]/, '').trim() } }}",
+              "type": "object"
+            },
+            {
+              "id": "6f09f613-c3d1-4dff-afec-19976f5cf617",
+              "name": "parametros",
+              "value": "={{ $('Recibir pedido del Manager').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        220
+      ],
+      "id": "c06aad33-826d-4138-b024-b7dd273ce15a",
+      "name": "Contrato de salida"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ddf9f99-ce5d-4ea7-9c36-6656abbd4ee2",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "92440869-e8fd-4bbe-9b75-fb78c90ebae9",
+              "name": "worker",
+              "value": "Worker 1 - Diagnosticar lead",
+              "type": "string"
+            },
+            {
+              "id": "bf6e6b98-746b-40cb-b879-4d852fc4bd9e",
+              "name": "data",
+              "value": "={{ { decision: 'SIN_DECISION', respuesta: '', motivo: String($json.error?.message ?? $json.error ?? 'el agente de diagnóstico falló') } }}",
+              "type": "object"
+            },
+            {
+              "id": "abaa674d-81de-4886-af2f-738c85a56a4a",
+              "name": "parametros",
+              "value": "={{ $('Recibir pedido del Manager').first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        420
+      ],
+      "id": "e22e3b65-e58f-423b-b550-f0013f81a1eb",
+      "name": "Contrato de error"
+    },
+    {
+      "parameters": {
+        "content": "## Worker 1 - Diagnosticar lead (extracción y análisis)\nEs el agente del Checkpoint 1 convertido en especialista: ya no le escribe el usuario, lo llama el Manager.\n\n**Qué cambió:** entra por *Execute Workflow Trigger* (solo `mensaje` y `sessionId`), se fue la tool de escalar (avisar a un consultor es trabajo del Worker 2) y sale siempre por un contrato JSON.\n\n**Fallos:** el agente tiene *On Error: Continue (using error output)*. Si falla el modelo o la planilla, sale por *Contrato de error* con `status: error`. En Settings tiene *Timeout Workflow* de 60 segundos.",
+        "width": 900,
+        "height": 220,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        -60
+      ],
+      "id": "56f83446-b580-448f-a5a1-4daeac39cbeb",
+      "name": "Nota Worker 1"
+    }
+  ],
+  "connections": {
+    "Recibir pedido del Manager": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Diagnóstico)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Diagnóstico)": {
+      "main": [
+        [
+          {
+            "node": "Contrato de salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato de error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Diagnóstico)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent (Diagnóstico)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_base_de_conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent (Diagnóstico)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent (Diagnóstico)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
